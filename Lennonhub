@@ -1,0 +1,93 @@
+-- SAB-style GUI Script with Save Position
+
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui", Player:WaitForChild("PlayerGui"))
+ScreenGui.ResetOnSpawn = false
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 300, 0, 450)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -225)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+MainFrame.Parent = ScreenGui
+
+local Title = Instance.new("TextLabel")
+Title.Text = "SAB-Like Hub"
+Title.Size = UDim2.new(1,0,0,50)
+Title.BackgroundColor3 = Color3.fromRGB(50,50,50)
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.Parent = MainFrame
+
+-- ESP Button
+local ESPButton = Instance.new("TextButton")
+ESPButton.Text = "Toggle ESP"
+ESPButton.Size = UDim2.new(0, 200, 0, 50)
+ESPButton.Position = UDim2.new(0.5, -100, 0, 60)
+ESPButton.BackgroundColor3 = Color3.fromRGB(70,70,70)
+ESPButton.TextColor3 = Color3.fromRGB(255,255,255)
+ESPButton.Parent = MainFrame
+
+local ESPEnabled = false
+ESPButton.MouseButton1Click:Connect(function()
+    ESPEnabled = not ESPEnabled
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= Player and plr.Character then
+            if ESPEnabled then
+                local box = Instance.new("BoxHandleAdornment")
+                box.Adornee = plr.Character:FindFirstChild("HumanoidRootPart")
+                box.Size = Vector3.new(2,3,1)
+                box.Color3 = Color3.fromRGB(255,0,0)
+                box.AlwaysOnTop = true
+                box.Parent = plr.Character
+            else
+                for _, obj in pairs(plr.Character:GetChildren()) do
+                    if obj:IsA("BoxHandleAdornment") then
+                        obj:Destroy()
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- Saved Position
+local savedCFrame = nil
+
+-- Save Position Button
+local SaveButton = Instance.new("TextButton")
+SaveButton.Text = "Save Position"
+SaveButton.Size = UDim2.new(0, 200, 0, 50)
+SaveButton.Position = UDim2.new(0.5, -100, 0, 120)
+SaveButton.BackgroundColor3 = Color3.fromRGB(70,70,70)
+SaveButton.TextColor3 = Color3.fromRGB(255,255,255)
+SaveButton.Parent = MainFrame
+
+SaveButton.MouseButton1Click:Connect(function()
+    if Player.Character and Player.Character:FindFirstChild("HumanoidRootPart") then
+        savedCFrame = Player.Character.HumanoidRootPart.CFrame
+        SaveButton.Text = "Position Saved!"
+        wait(1)
+        SaveButton.Text = "Save Position"
+    end
+end)
+
+-- Teleport to Saved Position Button
+local TPButton = Instance.new("TextButton")
+TPButton.Text = "Teleport"
+TPButton.Size = UDim2.new(0, 200, 0, 50)
+TPButton.Position = UDim2.new(0.5, -100, 0, 180)
+TPButton.BackgroundColor3 = Color3.fromRGB(70,70,70)
+TPButton.TextColor3 = Color3.fromRGB(255,255,255)
+TPButton.Parent = MainFrame
+
+TPButton.MouseButton1Click:Connect(function()
+    if savedCFrame and Player.Character and Player.Character:FindFirstChild("HumanoidRootPart") then
+        Player.Character.HumanoidRootPart.CFrame = savedCFrame
+    else
+        TPButton.Text = "No Position Saved!"
+        wait(1)
+        TPButton.Text = "Teleport"
+    end
+end)
